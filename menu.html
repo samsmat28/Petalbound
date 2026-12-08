@@ -2,65 +2,78 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Petalbound — меню</title>
   <style>
     * { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font: 18px system-ui, sans-serif;
-  background:
-    radial-gradient(circle at 20% 20%, #8bd66d 0 5px, transparent 6px),
-    radial-gradient(circle at 80% 75%, #ffcb45 0 4px, transparent 5px),
-    linear-gradient(135deg, #173b2a, #274f42 55%, #34263c);
-  background-size: 90px 90px, 130px 130px, auto;
-}
-
-.panel {
-  width: min(92vw, 520px);
-  padding: 32px;
-  border: 1px solid #ffffff33;
-  border-radius: 24px;
-  background: #101820dd;
-  box-shadow: 0 20px 70px #0007;
-}
-
-h1 { margin: 0 0 8px; font-size: 42px; }
-p { margin: 0 0 24px; color: #d7e8dc; }
-
-label { display: block; margin: 18px 0 8px; }
-
-input, select, button {
-  width: 100%;
-  padding: 13px 15px;
-  border: 1px solid #ffffff44;
-  border-radius: 12px;
-  font: inherit;
-}
-
-input, select {
-  color: white;
-  background: #ffffff14;
-}
-
-option { color: #18251d; }
-
-button {
-  margin-top: 24px;
-  border: 0;
-  color: #25321e;
-  background: #ffcb45;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-button:hover { background: #ffda70; }
-.note { margin-top: 14px; font-size: 13px; color: #c1d1c5; }
-
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font: 18px system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, #8bd66d 0 5px, transparent 6px),
+        radial-gradient(circle at 80% 75%, #ffcb45 0 4px, transparent 5px),
+        linear-gradient(135deg, #173b2a, #274f42 55%, #34263c);
+      background-size: 90px 90px, 130px 130px, auto;
+      padding: 20px;
+    }
+    .panel {
+      width: min(94vw, 560px);
+      padding: 28px;
+      border: 1px solid #ffffff33;
+      border-radius: 24px;
+      background: #101820e8;
+      box-shadow: 0 20px 70px #0007;
+    }
+    h1 { margin: 0 0 8px; font-size: 40px; }
+    p { color: #d7e8dc; }
+    label { display: block; margin: 16px 0 8px; }
+    input, select, button {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #ffffff44;
+      border-radius: 12px;
+      font: inherit;
+    }
+    input, select { color: white; background: #ffffff14; }
+    option { color: #18251d; }
+    button {
+      color: #25321e;
+      background: #ffcb45;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .buttons button { margin: 0; }
+    #play { margin-top: 18px; }
+    .note { margin-top: 14px; font-size: 13px; color: #c1d1c5; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: #0009;
+    }
+    .modal.open { display: grid; }
+    .modal-card {
+      width: min(94vw, 520px);
+      max-height: 85vh;
+      overflow: auto;
+      padding: 24px;
+      border: 1px solid #ffffff33;
+      border-radius: 20px;
+      background: #17251f;
+    }
+    .modal-card h2 { margin-top: 0; }
+    .modal-card li { margin: 10px 0; }
+    .modal-card button { margin-top: 12px; }
+    .setting { display: flex; gap: 10px; align-items: center; margin: 12px 0; }
+    .setting input { width: auto; }
   </style>
 </head>
 <body>
@@ -79,10 +92,39 @@ button:hover { background: #ffda70; }
   <option value="Hel">Hel</option>
 </select>
 
-<button id="playButton">Играть</button>
-<div class="note">Выбор сохраняется в этом браузере.</div>
+<button id="play">Играть</button>
+<div class="buttons">
+  <button id="openSettings">Настройки</button>
+  <button id="openRules">Правила</button>
+</div>
+<div class="note">Имя и карта сохраняются в этом браузере.</div>
 
   </main>
+  <div class="modal" id="settingsModal">
+    <section class="modal-card">
+      <h2>⚙️ Настройки</h2>
+      <label class="setting"><input type="checkbox" id="showControls" checked> Показывать управление</label>
+      <label class="setting"><input type="checkbox" id="showHitboxes"> Показывать хитбоксы</label>
+      <label class="setting"><input type="checkbox" id="showWaves" checked> Показывать номер волны</label>
+      <label class="setting"><input type="checkbox" id="showRarity" checked> Показывать редкость мобов</label>
+      <label class="setting"><input type="checkbox" id="showRewards" checked> Показывать награды</label>
+      <button class="closeModal">Закрыть</button>
+    </section>
+  </div>
+  <div class="modal" id="rulesModal">
+    <section class="modal-card">
+      <h2>📖 Правила</h2>
+      <ul>
+        <li>Двигайся клавишами WASD или стрелками.</li>
+        <li>Цветок автоматически стреляет семенами в ближайших мобов.</li>
+        <li>Старайся не подпускать мобов к цветку: при касании он теряет здоровье.</li>
+        <li>Мобы бывают разных редкостей: от Common до Cosmos. Редкие мобы крупнее и сильнее.</li>
+        <li>Побеждай мобов, чтобы набирать очки.</li>
+        <li>Клавиши 1–5 меняют биом во время игры.</li>
+      </ul>
+      <button class="closeModal">Закрыть</button>
+    </section>
+  </div>
   <script>
     const nameInput = document.querySelector("#playerName");
     const biomeSelect = document.querySelector("#biome");
@@ -90,11 +132,39 @@ button:hover { background: #ffda70; }
     nameInput.value = localStorage.getItem("petalbound-player") || "";
     biomeSelect.value = localStorage.getItem("petalbound-biome") || "Garden";
 
-    document.querySelector("#playButton").addEventListener("click", () => {
-      const name = nameInput.value.trim() || "Игрок";
-      localStorage.setItem("petalbound-player", name);
+    document.querySelector("#play").addEventListener("click", () => {
+      localStorage.setItem("petalbound-player", nameInput.value.trim() || "Игрок");
       localStorage.setItem("petalbound-biome", biomeSelect.value);
       window.location.href = "index.html";
+    });
+
+    document.querySelector("#openSettings").addEventListener("click", () => {
+      document.querySelector("#settingsModal").classList.add("open");
+    });
+
+    document.querySelector("#openRules").addEventListener("click", () => {
+      document.querySelector("#rulesModal").classList.add("open");
+    });
+
+    document.querySelectorAll(".closeModal").forEach(button => {
+      button.addEventListener("click", () => {
+        button.closest(".modal").classList.remove("open");
+      });
+    });
+
+    document.querySelectorAll(".modal").forEach(modal => {
+      modal.addEventListener("click", event => {
+        if (event.target === modal) modal.classList.remove("open");
+      });
+    });
+
+    document.querySelectorAll("#settingsModal input").forEach(input => {
+      const key = "petalbound-setting-" + input.id;
+      const saved = localStorage.getItem(key);
+      if (saved !== null) input.checked = saved === "true";
+      input.addEventListener("change", () => {
+        localStorage.setItem(key, input.checked);
+      });
     });
   </script>
 </body>
