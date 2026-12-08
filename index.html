@@ -335,10 +335,12 @@ const scale = 0.12;
 const px = mapX + mapRadius + (mob.x - width / 2) * scale;
 const py = mapY + mapRadius + (mob.y - height / 2) * scale;
 if (Math.hypot(px - (mapX + mapRadius), py - (mapY + mapRadius)) < mapRadius - 10) {
-circle(px, py, 3, mob.rarity?.color || biome.mob);
+  circle(px, py, 3, mob.rarity?.color || biome.mob);
+}
+
 }
 ctx.restore();
-    }
+}
 
     requestAnimationFrame(frame);
   }
