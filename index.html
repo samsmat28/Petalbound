@@ -104,47 +104,84 @@
     ctx.fill();
   }
 
-  function drawBackground(biome) {
-    ctx.fillStyle = biome.bg;
-    ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = biome.ground;
-    ctx.globalAlpha = 0.28;
-    for (let x = 20; x < width; x += 70) {
-      for (let y = 20; y < height; y += 70) {
-        const offset = (x * 7 + y * 13) % 17;
-        circle(x + offset, y - offset, 2 + offset % 3, biome.accent);
-        // Затемняем всё за пределами круглой арены
-ctx.save();
-ctx.fillStyle = "#10182088";
+function drawBackground(biome) {
+ctx.fillStyle = biome.bg;
+ctx.fillRect(0, 0, width, height);
+// Текстура земли
+ctx.globalAlpha = 0.22;
+for (let i = 0; i < 180; i++) {
+const x = (i * 197 + 31) % width;
+const y = (i * 311 + 47) % height;
+const size = 2 + (i % 5);
+circle(x, y, size, biome.accent);
+}
+ctx.globalAlpha = 1;
+// Декорации для каждого биома
+if (biome.name === "Garden") {
+for (let i = 0; i < 24; i++) {
+const x = (i * 263 + 70) % width;
+const y = (i * 419 + 90) % height;
+circle(x, y, 13, "#4f9b4a");
+circle(x - 5, y - 4, 5, "#8bd66d");
+}
+} else if (biome.name === "Desert") {
+ctx.strokeStyle = "#b98245";
+ctx.lineWidth = 3;
+for (let i = 0; i < 9; i++) {
+const x = (i * 239 + 80) % width;
+const y = (i * 173 + 60) % height;
 ctx.beginPath();
-ctx.rect(0, 0, width, height);
-ctx.arc(width / 2, height / 2, Math.min(width, height) * 15.2, 0, Math.PI * 2);
-ctx.fill("evenodd");
-ctx.restore();
-// Обводка арены
-ctx.beginPath();
-ctx.arc(width / 2, height / 2, Math.min(width, height) * 0.43, 0, Math.PI * 2);
-ctx.strokeStyle = biome.accent;
-ctx.lineWidth = 6;
+ctx.moveTo(x - 24, y);
+ctx.quadraticCurveTo(x, y - 12, x + 24, y);
 ctx.stroke();
-      }
-    }
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = biome.accent + "55";
-    ctx.lineWidth = 2;
-    for (let x = 0; x < width; x += 90) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (let y = 0; y < height; y += 90) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-    }
-  }
+}
+for (let i = 0; i < 7; i++) {
+const x = (i * 317 + 110) % width;
+const y = (i * 271 + 80) % height;
+ctx.fillStyle = "#477a3e";
+ctx.fillRect(x - 4, y - 23, 8, 40);
+ctx.fillRect(x - 17, y - 15, 13, 6);
+ctx.fillRect(x + 4, y - 4, 13, 6);
+}
+} else if (biome.name === "Ocean") {
+ctx.strokeStyle = "#d1fbff88";
+ctx.lineWidth = 3;
+for (let i = 0; i < 12; i++) {
+const x = (i * 193 + 40) % width;
+const y = (i * 277 + 70) % height;
+ctx.beginPath();
+ctx.ellipse(x, y, 30, 11, 0, 0, Math.PI * 2);
+ctx.stroke();
+circle(x, y, 4, "#e8ffff");
+}
+} else if (biome.name === "Jungle") {
+for (let i = 0; i < 30; i++) {
+const x = (i * 179 + 60) % width;
+const y = (i * 283 + 50) % height;
+ctx.fillStyle = i % 2 ? "#286242" : "#35794a";
+ctx.beginPath();
+ctx.ellipse(x, y, 20, 8, (i % 3) * 0.5, 0, Math.PI * 2);
+ctx.fill();
+}
+} else if (biome.name === "Hel") {
+ctx.strokeStyle = "#f36a5944";
+ctx.lineWidth = 5;
+for (let i = 0; i < 10; i++) {
+const x = (i * 227 + 30) % width;
+const y = (i * 167 + 100) % height;
+ctx.beginPath();
+ctx.moveTo(x - 25, y + 15);
+ctx.lineTo(x, y - 20);
+ctx.lineTo(x + 25, y + 15);
+ctx.stroke();
+}
+for (let i = 0; i < 10; i++) {
+const x = (i * 293 + 90) % width;
+const y = (i * 211 + 50) % height;
+circle(x, y, 3 + (i % 4), "#ff765e88");
+}
+}
+}
 
   function drawFlower(x, y, time) {
     for (let i = 0; i < 8; i++) {
