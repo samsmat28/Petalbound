@@ -1,1 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petalbound — меню</title>
+  <style>
+    * { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 18px system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 20% 20%, #8bd66d 0 5px, transparent 6px),
+    radial-gradient(circle at 80% 75%, #ffcb45 0 4px, transparent 5px),
+    linear-gradient(135deg, #173b2a, #274f42 55%, #34263c);
+  background-size: 90px 90px, 130px 130px, auto;
+}
 
+.panel {
+  width: min(92vw, 520px);
+  padding: 32px;
+  border: 1px solid #ffffff33;
+  border-radius: 24px;
+  background: #101820dd;
+  box-shadow: 0 20px 70px #0007;
+}
+
+h1 { margin: 0 0 8px; font-size: 42px; }
+p { margin: 0 0 24px; color: #d7e8dc; }
+
+label { display: block; margin: 18px 0 8px; }
+
+input, select, button {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #ffffff44;
+  border-radius: 12px;
+  font: inherit;
+}
+
+input, select {
+  color: white;
+  background: #ffffff14;
+}
+
+option { color: #18251d; }
+
+button {
+  margin-top: 24px;
+  border: 0;
+  color: #25321e;
+  background: #ffcb45;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover { background: #ffda70; }
+.note { margin-top: 14px; font-size: 13px; color: #c1d1c5; }
+
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>🌼 Petalbound</h1>
+    <p>Выбери имя и карту для приключения.</p>
+<label for="playerName">Имя игрока</label>
+<input id="playerName" maxlength="20" placeholder="Например, Matvei">
+
+<label for="biome">Карта</label>
+<select id="biome">
+  <option value="Garden">Garden</option>
+  <option value="Desert">Desert</option>
+  <option value="Ocean">Ocean</option>
+  <option value="Jungle">Jungle</option>
+  <option value="Hel">Hel</option>
+</select>
+
+<button id="playButton">Играть</button>
+<div class="note">Выбор сохраняется в этом браузере.</div>
+
+  </main>
+  <script>
+    const nameInput = document.querySelector("#playerName");
+    const biomeSelect = document.querySelector("#biome");
+
+    nameInput.value = localStorage.getItem("petalbound-player") || "";
+    biomeSelect.value = localStorage.getItem("petalbound-biome") || "Garden";
+
+    document.querySelector("#playButton").addEventListener("click", () => {
+      const name = nameInput.value.trim() || "Игрок";
+      localStorage.setItem("petalbound-player", name);
+      localStorage.setItem("petalbound-biome", biomeSelect.value);
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
