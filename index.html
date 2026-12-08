@@ -118,7 +118,7 @@ ctx.save();
 ctx.fillStyle = "#10182088";
 ctx.beginPath();
 ctx.rect(0, 0, width, height);
-ctx.arc(width / 2, height / 2, Math.min(width, height) * 0.43, 0, Math.PI * 2);
+ctx.arc(width / 2, height / 2, Math.min(width, height) * 21.5, 0, Math.PI * 2);
 ctx.fill("evenodd");
 ctx.restore();
 // Обводка арены
@@ -308,6 +308,36 @@ ctx.stroke();
       ctx.fillText("Игра окончена", cx, cy - 10);
       ctx.font = "20px system-ui";
       ctx.fillText(`Побед: ${score} · Нажми R, чтобы начать заново`, cx, cy + 30);
+      // Мини-карта в правом верхнем углу
+const mapSize = 150;
+const mapX = width - mapSize - 20;
+const mapY = 20;
+const mapRadius = mapSize / 2;
+ctx.save();
+ctx.beginPath();
+ctx.arc(mapX + mapRadius, mapY + mapRadius, mapRadius, 0, Math.PI * 2);
+ctx.clip();
+ctx.fillStyle = "#101820dd";
+ctx.fillRect(mapX, mapY, mapSize, mapSize);
+// Круглая арена на мини-карте
+ctx.beginPath();
+ctx.arc(mapX + mapRadius, mapY + mapRadius, mapRadius - 8, 0, Math.PI * 2);
+ctx.fillStyle = biome.bg;
+ctx.fill();
+ctx.strokeStyle = biome.accent;
+ctx.lineWidth = 3;
+ctx.stroke();
+// Игрок в центре мини-карты
+circle(mapX + mapRadius, mapY + mapRadius, 5, "#ffcb45");
+// Мобы — точки вокруг игрока
+for (const mob of mobs) {
+const scale = 0.12;
+const px = mapX + mapRadius + (mob.x - width / 2) * scale;
+const py = mapY + mapRadius + (mob.y - height / 2) * scale;
+if (Math.hypot(px - (mapX + mapRadius), py - (mapY + mapRadius)) < mapRadius - 10) {
+circle(px, py, 3, mob.rarity?.color || biome.mob);
+}
+ctx.restore();
     }
 
     requestAnimationFrame(frame);
