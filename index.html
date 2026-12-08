@@ -299,15 +299,6 @@ ctx.stroke();
 
     hud.innerHTML = `🌼 Petalbound<br>Карта: ${biome.name} · нажми 1–5<br>❤️ Здоровье: ${health} · ✨ Победы: ${score}<br>🌱 Цветок сам стреляет семенами`;
 
-    if (gameOver) {
-      ctx.fillStyle = "#101820aa";
-      ctx.fillRect(0, 0, width, height);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "white";
-      ctx.font = "bold 42px system-ui";
-      ctx.fillText("Игра окончена", cx, cy - 10);
-      ctx.font = "20px system-ui";
-      ctx.fillText(`Побед: ${score} · Нажми R, чтобы начать заново`, cx, cy + 30);
       // Мини-карта в правом верхнем углу
 const mapSize = 150;
 const mapX = width - mapSize - 20;
@@ -337,10 +328,18 @@ const py = mapY + mapRadius + (mob.y - height / 2) * scale;
 if (Math.hypot(px - (mapX + mapRadius), py - (mapY + mapRadius)) < mapRadius - 10) {
   circle(px, py, 3, mob.rarity?.color || biome.mob);
 }
+  if (gameOver) {
+      ctx.fillStyle = "#101820aa";
+      ctx.fillRect(0, 0, width, height);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "white";
+      ctx.font = "bold 42px system-ui";
+      ctx.fillText("Игра окончена", cx, cy - 10);
+      ctx.font = "20px system-ui";
+      ctx.fillText(`Побед: ${score} · Нажми R, чтобы начать заново`, cx, cy + 30);
 
 }
 ctx.restore();
-}
 
     requestAnimationFrame(frame);
   }
