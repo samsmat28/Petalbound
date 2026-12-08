@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petalbound</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #101820;
+      color: white;
+      font: 16px system-ui, sans-serif;
+    }
+    canvas { display: block; }
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      padding: 12px 16px;
+      border: 1px solid #ffffff33;
+      border-radius: 14px;
+      background: #101820bb;
+      backdrop-filter: blur(8px);
+      line-height: 1.6;
+    }
+    #help {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #101820bb;
+      color: #e7edf4;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud"></div>
+  <div id="help">WASD / стрелки — движение · 1–5 — смена карты</div>
+  <canvas id="game"></canvas>
+  <script>
+    const canvas = document.querySelector("#game");
+    const ctx = canvas.getContext("2d");
+    const hud = document.querySelector("#hud");
+
+    const biomes = [
+      { name: "Garden", bg: "#b9e889", ground: "#83c75c", accent: "#4b8b43", mob: "#ed6b62" },
+      { name: "Desert", bg: "#f0d08a", ground: "#d9ad62", accent: "#aa793d", mob: "#9b5942" },
+      { name: "Ocean", bg: "#8bd5df", ground: "#54aebf", accent: "#287d9b", mob: "#7656b7" },
+      { name: "Jungle", bg: "#75bd79", ground: "#438955", accent: "#286242", mob: "#e5aa3e" },
+      { name: "Hel", bg: "#4a354e", ground: "#34263c", accent: "#a83f58", mob: "#f06a4f" }
+    ];
+
+    let width, height, dpr;
+    let biomeIndex = 0;
+    let health = 100;
+    let score = 0;
+    let lastSpawn = 0;
+    let lastHit = 0;
+    let gameOver = false;
+    const keys = {};
+    const mobs = [];
+    const particles = [];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    window.addEventListener("keydown", e => {
+      keys[e.key.toLowerCase()] = true;
+      if ("12345".includes(e.key)) biomeIndex = Number(e.key) - 1;
+      if (e.key.toLowerCase() === "r" && gameOver) restart();
+    });
+    window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+    function spawnMob() {
+      const side = Math.floor(Math.random() * 4);
+      const pad = 35;
+      let x, y;
+      if (side === 0) { x = Math.random() * width; y = -pad; }
+      if (side === 1) { x = width + pad; y = Math.random() * height; }
+      if (side === 2) { x = Math.random() * width; y = height + pad; }
+      if (side === 3) { x = -pad; y = Math.random() * height; }
+      mobs.push({ x, y, r: 13 + Math.random() * 6, speed: 35 + Math.random() * 28, hp: 2 });
+    }
+
+    function restart() {
+      health = 100;
+      score = 0;
+      mobs.length = 0;
+      particles.length = 0;
+      gameOver = false;
+    }
+
+    function circle(x, y, r, color) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawBackground(biome) {
+      ctx.fillStyle = biome.bg;
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = biome.ground;
+      ctx.globalAlpha = 0.28;
+      for (let x = 20; x < width; x += 70) {
+        for (let y = 20; y < height; y += 70) {
+          const offset = ((x * 7 + y * 13) % 17);
+          circle(x + offset, y - offset, 2 + offset % 3, biome.accent);
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = biome.accent + "55";
+      ctx.lineWidth = 2;
+      for (let x = 0; x < width; x += 90) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 90) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawFlower(x, y, time) {
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + time * 0.001;
+        const px = x + Math.cos(a) * 29;
+        const py = y + Math.sin(a) * 29;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(a);
+        ctx.fillStyle = "#fff3b0";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 15, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      circle(x, y, 17, "#ffcb45");
+      circle(x, y, 8, "#9d5a28");
+      // Простое кольцо защиты, которое задевает мобов.
+      ctx.beginPath();
+      ctx.arc(x, y, 48, 0, Math.PI * 2);
+      ctx.strokeStyle = "#ffffff99";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function addBurst(x, y, color) {
+      for (let i = 0; i < 8; i++) {
+        const a = Math.random() * Math.PI * 2;
+        particles.push({
+          x, y, vx: Math.cos(a) * (40 + Math.random() * 100),
+          vy: Math.sin(a) * (40 + Math.random() * 100),
+          life: 0.4, color
+        });
+      }
+    }
+
+    let previous = performance.now();
+    function frame(now) {
+      const dt = Math.min((now - previous) / 1000, 0.04);
+      previous = now;
+      const biome = biomes[biomeIndex];
+      const cx = width / 2;
+      const cy = height / 2;
+
+      drawBackground(biome);
+
+      if (!gameOver) {
+        const dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+        const dy = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+        if (dx || dy) {
+          const length = Math.hypot(dx, dy);
+          // Игрок визуально остаётся в центре, двигается мир.
+          for (const mob of mobs) {
+            mob.x -= dx / length * 150 * dt;
+            mob.y -= dy / length * 150 * dt;
+          }
+        }
+
+        if (now - lastSpawn > Math.max(450, 1200 - score * 8)) {
+          spawnMob();
+          lastSpawn = now;
+        }
+      }
+
+      drawFlower(cx, cy, now);
+
+      for (let i = mobs.length - 1; i >= 0; i--) {
+        const mob = mobs[i];
+        const angle = Math.atan2(cy - mob.y, cx - mob.x);
+        const dist = Math.hypot(cx - mob.x, cy - mob.y);
+
+        if (!gameOver && dist > 49) {
+          mob.x += Math.cos(angle) * mob.speed * dt;
+          mob.y += Math.sin(angle) * mob.speed * dt;
+        } else if (!gameOver && now - lastHit > 550) {
+          health = Math.max(0, health - 8);
+          lastHit = now;
+          addBurst(cx, cy, "#ff595e");
+          if (health <= 0) gameOver = true;
+        }
+
+        circle(mob.x, mob.y, mob.r, biome.mob);
+        circle(mob.x - 4, mob.y - 3, 3, "#ffffffaa");
+        circle(mob.x + 4, mob.y - 3, 3, "#ffffffaa");
+
+        if (!gameOver && dist < 48) {
+          mob.hp -= dt * 2;
+          if (mob.hp <= 0) {
+            addBurst(mob.x, mob.y, biome.mob);
+            mobs.splice(i, 1);
+            score++;
+          }
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        circle(p.x, p.y, Math.max(1, p.life * 5), p.color);
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      hud.innerHTML = `🌼 Petalbound<br>Карта: ${biome.name} · нажми 1–5<br>❤️ Здоровье: ${health} · ✨ Победы: ${score}`;
+
+      if (gameOver) {
+        ctx.fillStyle = "#101820aa";
+        ctx.fillRect(0, 0, width, height);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "white";
+        ctx.font = "bold 42px system-ui";
+        ctx.fillText("Игра окончена", cx, cy - 10);
+        ctx.font = "20px system-ui";
+        ctx.fillText(`Побед: ${score} · Нажми R, чтобы начать заново`, cx, cy + 30);
+      }
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
