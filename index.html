@@ -4,7 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Petalbound</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+    #hud, #help {
+      position: fixed;
+      z-index: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #101820bb;
+      color: white;
+      font: 16px system-ui, sans-serif;
+    }
+    #hud { top: 16px; left: 16px; }
+    #help { right: 16px; bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div id="hud"></div>
+  <div id="help">WASD / стрелки — движение · 1–5 — смена карты</div>
+  <canvas id="game"></canvas>
   <script>
+    // ВСТАВЬ СЮДА весь игровой JavaScript-код,
+    // начиная со строки: const canvas = document.querySelector("#game");
+    // и до: requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
+<script>
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
   const hud = document.querySelector("#hud");
