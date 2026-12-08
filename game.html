@@ -41,6 +41,9 @@
     let biomeIndex = 0;
     let health = 100;
     let score = 0;
+    let wave = 1;
+let waveSpawned = 0;
+const mobsPerWave = 10;
     let lastSpawn = 0;
     let lastShot = 0;
     let lastHit = 0;
@@ -244,9 +247,15 @@
           }
         }
 
-        if (now - lastSpawn > Math.max(450, 1200 - score * 8)) {
-          spawnMob();
-          lastSpawn = now;
+        if (waveSpawned < mobsPerWave && now - lastSpawn > 700) {
+spawnMob();
+waveSpawned++;
+lastSpawn = now;
+}
+if (waveSpawned === mobsPerWave && mobs.length === 0) {
+wave++;
+waveSpawned = 0;
+}
         }
 
         if (now - lastShot > 420 && mobs.length > 0) {
@@ -328,8 +337,7 @@
         if (p.life <= 0) particles.splice(i, 1);
       }
 
-      hud.innerHTML = `🌼 Petalbound<br>Карта: ${biome.name} · нажми 1–5<br>❤️ Здоровье: ${health} · ✨ Победы: ${score}<br>🌱 Цветок сам стреляет семенами`;
-
+      hud.innerHTML = 🌼 Petalbound<br>Карта: ${biome.name} · нажми 1–5<br>❤️ Здоровье: ${health} · ✨ Победы: ${score}<br>🌊 Волна: ${wave} · Мобов осталось: ${mobs.length + (mobsPerWave - waveSpawned)}<br>🌱 Цветок сам стреляет семенами;
       // Мини-карта в правом верхнем углу
       const mapSize = 150;
       const mapX = width - mapSize - 20;
