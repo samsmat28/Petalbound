@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Petalbound — новая версия</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      color: #fff;
+      font: 17px system-ui, sans-serif;
+      background: linear-gradient(135deg, #173b2a, #274f42 55%, #34263c);
+    }
+    main {
+      width: min(94vw, 680px);
+      padding: 28px;
+      border: 1px solid #ffffff33;
+      border-radius: 22px;
+      background: #101820e8;
+      box-shadow: 0 20px 70px #0007;
+    }
+    h1 { margin: 0 0 8px; }
+    p { color: #d7e8dc; }
+    select, button {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ffffff44;
+      border-radius: 10px;
+      font: inherit;
+    }
+    select { color: white; background: #25352e; }
+    button {
+      margin-top: 12px;
+      border: 0;
+      background: #ffcb45;
+      color: #25321e;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .card {
+      padding: 12px;
+      border-radius: 12px;
+      background: #ffffff12;
+    }
+    .card strong { display: block; margin-bottom: 4px; }
+    .back { display: inline-block; margin-top: 18px; color: #ffcb45; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🌼 Petalbound — новая версия</h1>
+    <p>Экспериментальная страница. Текущая игра остаётся нетронутой.</p>
+<label for="biome">Выбери биом:</label>
+<select id="biome">
+  <option value="Garden">Garden — садовые мобы</option>
+  <option value="Desert">Desert — пустынные мобы</option>
+  <option value="Ocean">Ocean — морские мобы</option>
+  <option value="Jungle">Jungle — лесные мобы</option>
+  <option value="Hel">Hel — опасные мобы</option>
+</select>
+
+<button id="choose">Выбрать биом</button>
+<p id="status">Выбери биом, чтобы посмотреть задумку.</p>
+
+<section class="cards" id="mobIdeas"></section>
+
+<a class="back" href="../index.html">← Назад в главное меню</a>
+
+  </main>
+  <script>
+    const ideas = {
+      Garden: ["Sprout — быстрый и слабый", "Thorn — медленный и крепкий", "Bee — маленький и шустрый"],
+      Desert: ["Scorpion — жалит при сближении", "Cactus — медленный, но крепкий", "Sand Bug — быстрый"],
+      Ocean: ["Jelly — плавает рывками", "Crab — крепкий и медленный", "Puffer — большой и опасный"],
+      Jungle: ["Mushroom — обычный", "Vine — быстрый", "Beetle — бронированный"],
+      Hel: ["Ember — быстрый", "Demon Bud — сильный", "Ash Beast — редкий и крупный"]
+    };
+
+    const select = document.querySelector("#biome");
+    const status = document.querySelector("#status");
+    const cards = document.querySelector("#mobIdeas");
+
+    function showIdeas() {
+      const biome = select.value;
+      status.textContent = `Выбран биом: ${biome}. Идеи мобов для этой карты:`;
+      cards.innerHTML = ideas[biome]
+        .map(name => `<div class="card"><strong>${name.split(" — ")[0]}</strong>${name.split(" — ")[1]}</div>`)
+        .join("");
+      localStorage.setItem("petalbound-next-biome", biome);
+    }
+
+    select.value = localStorage.getItem("petalbound-next-biome") || "Garden";
+    document.querySelector("#choose").addEventListener("click", showIdeas);
+    showIdeas();
+  </script>
+</body>
+</html>
