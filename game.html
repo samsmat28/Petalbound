@@ -112,24 +112,40 @@ const rarities = [
     }
 
     function spawnMob() {
-      const side = Math.floor(Math.random() * 4);
-      const pad = 30;
-      let x, y;
+  const side = Math.floor(Math.random() * 4);
+  const pad = 30;
+  let x, y;
 
-      if (side === 0) { x = Math.random() * width; y = -pad; }
-      if (side === 1) { x = width + pad; y = Math.random() * height; }
-      if (side === 2) { x = Math.random() * width; y = height + pad; }
-      if (side === 3) { x = -pad; y = Math.random() * height; }
+  if (side === 0) { x = Math.random() * width; y = -pad; }
+  if (side === 1) { x = width + pad; y = Math.random() * height; }
+  if (side === 2) { x = Math.random() * width; y = height + pad; }
+  if (side === 3) { x = -pad; y = Math.random() * height; }
 
-      const strength = 1 + (wave - 1) * 0.12;
-      mobs.push({
-        x, y,
-        r: 14 + Math.random() * 5 + Math.min(wave, 12),
-        speed: (40 + Math.random() * 20) * Math.min(strength, 2),
-        hp: Math.ceil(2 * strength),
-        maxHp: Math.ceil(2 * strength)
-      });
+  let roll = Math.random();
+  let rarity = rarities[0];
+
+  for (const kind of rarities) {
+    roll -= kind.chance;
+    if (roll <= 0) {
+      rarity = kind;
+      break;
     }
+  }
+
+  const waveBoost = 1 + (wave - 1) * 0.12;
+  const mobHp = Math.ceil(rarity.hp * waveBoost);
+
+  mobs.push({
+    x,
+    y,
+    r: (14 + Math.random() * 5 + Math.min(wave, 12)) * rarity.size,
+    speed: Math.max(20, (40 + Math.random() * 20) / Math.sqrt(rarity.size)),
+    hp: mobHp,
+    maxHp: mobHp,
+    damage: rarity.damage,
+    rarity
+  });
+}
 
     function restart() {
       health = 100;
