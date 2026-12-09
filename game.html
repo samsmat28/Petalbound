@@ -337,7 +337,7 @@ waveSpawned = 0;
         if (p.life <= 0) particles.splice(i, 1);
       }
 
-      hud.innerHTML = 🌼 Petalbound<br>Карта: ${biome.name} · нажми 1–5<br>❤️ Здоровье: ${health} · ✨ Победы: ${score}<br>🌊 Волна: ${wave} · Мобов осталось: ${mobs.length + (mobsPerWave - waveSpawned)}<br>🌱 Цветок сам стреляет семенами;
+  hud.innerHTML = `🌼 Petalbound<br>Карта: ${biome.name} · нажми 1–5<br>❤️ Здоровье: ${health} · ✨ Победы: ${score}<br>🌊 Волна: ${wave} · Мобов осталось: ${mobs.length + (mobsPerWave - waveSpawned)}<br>🌱 Цветок сам стреляет семенами`;
       // Мини-карта в правом верхнем углу
       const mapSize = 150;
       const mapX = width - mapSize - 20;
