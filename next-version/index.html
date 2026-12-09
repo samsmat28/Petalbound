@@ -8,24 +8,27 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      color: #fff;
-      font: 17px system-ui, sans-serif;
-      background: linear-gradient(135deg, #173b2a, #274f42 55%, #34263c);
+      overflow: hidden;
+      background: #101820;
+      color: white;
+      font: 16px system-ui, sans-serif;
     }
-    main {
-      width: min(94vw, 680px);
-      padding: 28px;
+    canvas { display: block; }
+    .panel {
+      position: fixed;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      width: min(92vw, 460px);
+      padding: 24px;
+      transform: translate(-50%, -50%);
       border: 1px solid #ffffff33;
-      border-radius: 22px;
-      background: #101820e8;
-      box-shadow: 0 20px 70px #0007;
+      border-radius: 20px;
+      background: #101820ee;
+      box-shadow: 0 20px 70px #0008;
     }
-    h1 { margin: 0 0 8px; }
-    p { color: #d7e8dc; }
+    .panel h1 { margin: 0 0 8px; }
+    .panel p { color: #d7e8dc; }
     select, button {
       width: 100%;
       padding: 12px;
@@ -33,76 +36,365 @@
       border-radius: 10px;
       font: inherit;
     }
-    select { color: white; background: #25352e; }
+    select { color: white; background: #25352e; margin: 8px 0; }
     button {
-      margin-top: 12px;
+      margin-top: 10px;
       border: 0;
       background: #ffcb45;
       color: #25321e;
       font-weight: 700;
       cursor: pointer;
     }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 18px;
-    }
-    .card {
-      padding: 12px;
+    #hud, #lootHud, #menuLink {
+      position: fixed;
+      z-index: 2;
+      padding: 10px 14px;
       border-radius: 12px;
-      background: #ffffff12;
+      background: #101820dd;
+      color: white;
     }
-    .card strong { display: block; margin-bottom: 4px; }
-    .back { display: inline-block; margin-top: 18px; color: #ffcb45; }
+    #hud { top: 14px; left: 14px; line-height: 1.5; }
+    #lootHud { bottom: 14px; left: 14px; }
+    #menuLink { right: 14px; bottom: 14px; color: #ffcb45; text-decoration: none; }
+    #menu { display: block; }
+    #gameUI { display: none; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>🌼 Petalbound — новая версия</h1>
-    <p>Экспериментальная страница. Текущая игра остаётся нетронутой.</p>
-<label for="biome">Выбери биом:</label>
-<select id="biome">
-  <option value="Garden">Garden — садовые мобы</option>
-  <option value="Desert">Desert — пустынные мобы</option>
-  <option value="Ocean">Ocean — морские мобы</option>
-  <option value="Jungle">Jungle — лесные мобы</option>
-  <option value="Hel">Hel — опасные мобы</option>
-</select>
-
-<button id="choose">Выбрать биом</button>
-<p id="status">Выбери биом, чтобы посмотреть задумку.</p>
-
-<section class="cards" id="mobIdeas"></section>
-
-<a class="back" href="../index.html">← Назад в главное меню</a>
-
-  </main>
+  <section class="panel" id="menu">
+    <h1>🌼 Petalbound</h1>
+    <p>Выбери биом и попробуй новую арену с его собственными мобами и лутом.</p>
+    <label for="biome">Биом</label>
+    <select id="biome">
+      <option value="Garden">Garden — Sprout, Thorn, Bee</option>
+      <option value="Desert">Desert — Scorpion, Cactus, Sand Bug</option>
+      <option value="Ocean">Ocean — Jelly, Crab, Puffer</option>
+      <option value="Jungle">Jungle — Mushroom, Vine, Beetle</option>
+      <option value="Hel">Hel — Ember, Demon Bud, Ash Beast</option>
+    </select>
+    <button id="start">Начать забег</button>
+    <a id="menuLink" href="../index.html">← В меню</a>
+  </section>
+  <div id="gameUI">
+    <div id="hud"></div>
+    <div id="lootHud"></div>
+    <a id="menuLink" href="../index.html">← В главное меню</a>
+    <canvas id="game"></canvas>
+  </div>
   <script>
-    const ideas = {
-      Garden: ["Sprout — быстрый и слабый", "Thorn — медленный и крепкий", "Bee — маленький и шустрый"],
-      Desert: ["Scorpion — жалит при сближении", "Cactus — медленный, но крепкий", "Sand Bug — быстрый"],
-      Ocean: ["Jelly — плавает рывками", "Crab — крепкий и медленный", "Puffer — большой и опасный"],
-      Jungle: ["Mushroom — обычный", "Vine — быстрый", "Beetle — бронированный"],
-      Hel: ["Ember — быстрый", "Demon Bud — сильный", "Ash Beast — редкий и крупный"]
+    const canvas = document.querySelector("#game");
+    const ctx = canvas.getContext("2d");
+    const menu = document.querySelector("#menu");
+    const gameUI = document.querySelector("#gameUI");
+    const select = document.querySelector("#biome");
+    const hud = document.querySelector("#hud");
+    const lootHud = document.querySelector("#lootHud");
+
+    const biomeData = {
+      Garden: {
+        bg: "#b9e889", accent: "#4b8b43",
+        mobs: [
+          { name: "Sprout", color: "#61c45b", hp: 1, speed: 58, size: 13, drop: "🌱 Sprout petal" },
+          { name: "Thorn", color: "#76502f", hp: 4, speed: 28, size: 19, drop: "🌵 Thorn petal" },
+          { name: "Bee", color: "#f2c230", hp: 2, speed: 78, size: 12, drop: "🐝 Bee petal" }
+        ]
+      },
+      Desert: {
+        bg: "#f0d08a", accent: "#aa793d",
+        mobs: [
+          { name: "Scorpion", color: "#9b5942", hp: 3, speed: 48, size: 17, drop: "🦂 Scorpion petal" },
+          { name: "Cactus", color: "#477a3e", hp: 5, speed: 24, size: 20, drop: "🌵 Cactus petal" },
+          { name: "Sand Bug", color: "#d18c45", hp: 2, speed: 72, size: 13, drop: "🪲 Sand Bug petal" }
+        ]
+      },
+      Ocean: {
+        bg: "#8bd5df", accent: "#287d9b",
+        mobs: [
+          { name: "Jelly", color: "#bd83e8", hp: 2, speed: 45, size: 16, drop: "🪼 Jelly petal" },
+          { name: "Crab", color: "#e76c55", hp: 5, speed: 27, size: 19, drop: "🦀 Crab petal" },
+          { name: "Puffer", color: "#f0c750", hp: 3, speed: 36, size: 18, drop: "🐡 Puffer petal" }
+        ]
+      },
+      Jungle: {
+        bg: "#75bd79", accent: "#286242",
+        mobs: [
+          { name: "Mushroom", color: "#d96a73", hp: 2, speed: 38, size: 15, drop: "🍄 Mushroom petal" },
+          { name: "Vine", color: "#367a43", hp: 2, speed: 72, size: 13, drop: "🌿 Vine petal" },
+          { name: "Beetle", color: "#654b9c", hp: 6, speed: 25, size: 20, drop: "🪲 Beetle petal" }
+        ]
+      },
+      Hel: {
+        bg: "#4a354e", accent: "#a83f58",
+        mobs: [
+          { name: "Ember", color: "#ff765e", hp: 2, speed: 68, size: 14, drop: "🔥 Ember petal" },
+          { name: "Demon Bud", color: "#b83c68", hp: 5, speed: 38, size: 18, drop: "😈 Demon Bud petal" },
+          { name: "Ash Beast", color: "#b7a6bb", hp: 8, speed: 25, size: 22, drop: "🌑 Ash Beast petal" }
+        ]
+      }
     };
 
-    const select = document.querySelector("#biome");
-    const status = document.querySelector("#status");
-    const cards = document.querySelector("#mobIdeas");
+    let width, height, dpr;
+    let activeBiome = "Garden";
+    let health = 100;
+    let score = 0;
+    let lastSpawn = 0;
+    let lastShot = 0;
+    let lastHit = 0;
+    let lastDrop = "";
+    let gameStarted = false;
 
-    function showIdeas() {
-      const biome = select.value;
-      status.textContent = `Выбран биом: ${biome}. Идеи мобов для этой карты:`;
-      cards.innerHTML = ideas[biome]
-        .map(name => `<div class="card"><strong>${name.split(" — ")[0]}</strong>${name.split(" — ")[1]}</div>`)
-        .join("");
-      localStorage.setItem("petalbound-next-biome", biome);
+    const mobs = [];
+    const shots = [];
+    const particles = [];
+    const loot = [];
+    const keys = {};
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    window.addEventListener("keydown", event => {
+      keys[event.key.toLowerCase()] = true;
+    });
+    window.addEventListener("keyup", event => {
+      keys[event.key.toLowerCase()] = false;
+    });
+
+    function circle(x, y, radius, color) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
     }
 
+    function burst(x, y, color) {
+      for (let i = 0; i < 5; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * (35 + Math.random() * 65),
+          vy: Math.sin(angle) * (35 + Math.random() * 65),
+          life: 0.35,
+          color
+        });
+      }
+    }
+
+    function spawnMob() {
+      const side = Math.floor(Math.random() * 4);
+      const pad = 25;
+      let x, y;
+      if (side === 0) { x = Math.random() * width; y = -pad; }
+      if (side === 1) { x = width + pad; y = Math.random() * height; }
+      if (side === 2) { x = Math.random() * width; y = height + pad; }
+      if (side === 3) { x = -pad; y = Math.random() * height; }
+
+      const kinds = biomeData[activeBiome].mobs;
+      const kind = kinds[Math.floor(Math.random() * kinds.length)];
+      mobs.push({ ...kind, x, y, maxHp: kind.hp });
+    }
+
+    function nearestMob(x, y) {
+      let target = null;
+      let best = Infinity;
+      for (const mob of mobs) {
+        const distance = Math.hypot(mob.x - x, mob.y - y);
+        if (distance < best) {
+          best = distance;
+          target = mob;
+        }
+      }
+      return target;
+    }
+
+    function drawBackground(biome) {
+      ctx.fillStyle = biome.bg;
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalAlpha = 0.18;
+      for (let i = 0; i < 90; i++) {
+        circle((i * 197 + 31) % width, (i * 311 + 47) % height, 2 + i % 4, biome.accent);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawFlower(x, y, time) {
+      for (let i = 0; i < 8; i++) {
+        const angle = i * Math.PI / 4 + time * 0.001;
+        ctx.save();
+        ctx.translate(x + Math.cos(angle) * 28, y + Math.sin(angle) * 28);
+        ctx.rotate(angle);
+        ctx.fillStyle = "#fff3b0";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      circle(x, y, 16, "#ffcb45");
+      circle(x, y, 7, "#9d5a28");
+    }
+
+    function startGame() {
+      activeBiome = select.value;
+      localStorage.setItem("petalbound-next-biome", activeBiome);
+      health = 100;
+      score = 0;
+      lastDrop = "";
+      mobs.length = 0;
+      shots.length = 0;
+      particles.length = 0;
+      loot.length = 0;
+      lastSpawn = 0;
+      lastShot = 0;
+      lastHit = 0;
+      gameStarted = true;
+      menu.style.display = "none";
+      gameUI.style.display = "block";
+      frame(performance.now());
+    }
+
+    document.querySelector("#start").addEventListener("click", startGame);
     select.value = localStorage.getItem("petalbound-next-biome") || "Garden";
-    document.querySelector("#choose").addEventListener("click", showIdeas);
-    showIdeas();
+
+    let previous = 0;
+    function frame(now) {
+      if (!gameStarted) return;
+      const dt = Math.min((now - previous) / 1000, 0.04);
+      previous = now;
+
+      const biome = biomeData[activeBiome];
+      const cx = width / 2;
+      const cy = height / 2;
+      drawBackground(biome);
+
+      const dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+      const dy = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+      if (dx || dy) {
+        const length = Math.hypot(dx, dy);
+        for (const mob of mobs) {
+          mob.x -= dx / length * 140 * dt;
+          mob.y -= dy / length * 140 * dt;
+        }
+        for (const item of loot) {
+          item.x -= dx / length * 140 * dt;
+          item.y -= dy / length * 140 * dt;
+        }
+      }
+
+      if (now - lastSpawn > 1000 && mobs.length < 8) {
+        spawnMob();
+        lastSpawn = now;
+      }
+
+      if (now - lastShot > 450 && mobs.length) {
+        const target = nearestMob(cx, cy);
+        const angle = Math.atan2(target.y - cy, target.x - cx);
+        shots.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * 360,
+          vy: Math.sin(angle) * 360,
+          life: 1.5,
+          damage: 1
+        });
+        lastShot = now;
+      }
+
+      for (let i = shots.length - 1; i >= 0; i--) {
+        const shot = shots[i];
+        shot.x += shot.vx * dt;
+        shot.y += shot.vy * dt;
+        shot.life -= dt;
+        circle(shot.x, shot.y, 5, "#fff3b0");
+
+        let hit = false;
+        for (let j = mobs.length - 1; j >= 0; j--) {
+          const mob = mobs[j];
+          if (Math.hypot(mob.x - shot.x, mob.y - shot.y) < mob.size + 5) {
+            mob.hp -= shot.damage;
+            burst(shot.x, shot.y, "#fff3b0");
+            hit = true;
+            if (mob.hp <= 0) {
+              burst(mob.x, mob.y, mob.color);
+              score++;
+              loot.push({ x: mob.x, y: mob.y, text: mob.drop, life: 12 });
+              mobs.splice(j, 1);
+            }
+            break;
+          }
+        }
+        if (hit || shot.life <= 0) shots.splice(i, 1);
+      }
+
+      drawFlower(cx, cy, now);
+
+      for (let i = mobs.length - 1; i >= 0; i--) {
+        const mob = mobs[i];
+        const angle = Math.atan2(cy - mob.y, cx - mob.x);
+        const distance = Math.hypot(cx - mob.x, cy - mob.y);
+
+        if (distance > mob.size + 20) {
+          mob.x += Math.cos(angle) * mob.speed * dt;
+          mob.y += Math.sin(angle) * mob.speed * dt;
+        } else if (now - lastHit > 600) {
+          health = Math.max(0, health - 8);
+          lastHit = now;
+        }
+
+        circle(mob.x, mob.y, mob.size, mob.color);
+        circle(mob.x - mob.size * 0.25, mob.y - 3, 3, "#ffffffcc");
+        circle(mob.x + mob.size * 0.25, mob.y - 3, 3, "#ffffffcc");
+
+        const label = `${mob.name} · HP ${mob.hp}/${mob.maxHp}`;
+        ctx.font = "12px system-ui";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#101820cc";
+        ctx.fillStyle = "white";
+        ctx.strokeText(label, mob.x, mob.y - mob.size - 7);
+        ctx.fillText(label, mob.x, mob.y - mob.size - 7);
+      }
+
+      for (let i = loot.length - 1; i >= 0; i--) {
+        const item = loot[i];
+        item.life -= dt;
+
+        if (Math.hypot(item.x - cx, item.y - cy) < 28) {
+          lastDrop = item.text;
+          loot.splice(i, 1);
+          continue;
+        }
+
+        circle(item.x, item.y, 8, "#ffcb45");
+        ctx.font = "12px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#17251f";
+        ctx.fillText("✿", item.x, item.y + 4);
+
+        if (item.life <= 0) loot.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const particle = particles[i];
+        particle.x += particle.vx * dt;
+        particle.y += particle.vy * dt;
+        particle.life -= dt;
+        circle(particle.x, particle.y, Math.max(1, particle.life * 4), particle.color);
+        if (particle.life <= 0) particles.splice(i, 1);
+      }
+
+      hud.textContent = `🌼 ${activeBiome} · ❤️ ${health} · ✨ Победы: ${score} · Мобов: ${mobs.length}`;
+      lootHud.textContent = lastDrop ? `🎒 Подобрано: ${lastDrop}` : `🟡 Подбери выпавший лепесток, подойдя к нему`;
+
+      requestAnimationFrame(frame);
+    }
   </script>
 </body>
 </html>
