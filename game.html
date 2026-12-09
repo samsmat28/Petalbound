@@ -47,8 +47,8 @@
     ];
 
     let width, height, dpr;
-    let biomeIndex = 0;
-    let health = 100;
+const savedBiome = localStorage.getItem("petalbound-biome") || "Garden";
+const biomeIndex = Math.max(0, biomes.findIndex(biome => biome.name === savedBiome));    let health = 100;
     let score = 0;
     let wave = 1;
     let spawnedThisWave = 0;
@@ -96,7 +96,6 @@ const rarities = [
     window.addEventListener("keydown", event => {
       const key = event.key.toLowerCase();
       keys[key] = true;
-      if ("12345".includes(event.key)) biomeIndex = Number(event.key) - 1;
       if (key === "r" && gameOver) restart();
     });
 
