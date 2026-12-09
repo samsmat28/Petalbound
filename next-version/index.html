@@ -288,6 +288,26 @@
       ctx.stroke();
       ctx.restore();
     }
+    
+    function drawFlower(x, y, time) {
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4 + time * 0.001;
+    ctx.save();
+    ctx.translate(x + Math.cos(angle) * 28, y + Math.sin(angle) * 28);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#fff3b0";
+    ctx.strokeStyle = "#9d7433";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  circle(x, y, 16, "#ffcb45");
+  circle(x, y, 7, "#9d5a28");
+}
 
     function drawMob(mob, time) {
       const s = mob.size;
