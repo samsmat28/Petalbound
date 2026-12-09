@@ -371,9 +371,18 @@ const rarities = [
           if (health <= 0) gameOver = true;
         }
 
-        circle(mob.x, mob.y, mob.r, biome.mob);
-        circle(mob.x - 4, mob.y - 3, 3, "#ffffffaa");
-        circle(mob.x + 4, mob.y - 3, 3, "#ffffffaa");
+           circle(mob.x, mob.y, mob.r, mob.rarity.color);
+    circle(mob.x - mob.r * 0.25, mob.y - mob.r * 0.2, Math.max(2, mob.r * 0.12), "#ffffffcc");
+    circle(mob.x + mob.r * 0.25, mob.y - mob.r * 0.2, Math.max(2, mob.r * 0.12), "#ffffffcc");
+
+    const label = `${mob.rarity.name} · HP ${Math.ceil(mob.hp)}/${mob.maxHp}`;
+    ctx.font = "12px system-ui";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#101820cc";
+    ctx.fillStyle = "white";
+    ctx.strokeText(label, mob.x, mob.y - mob.r - 8);
+    ctx.fillText(label, mob.x, mob.y - mob.r - 8);
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
