@@ -44,7 +44,11 @@
 <body>
   <div id="hud"></div>
   <div id="waveHud"></div>
-<a id="menuButton" href="index.html">← В меню</a>  <script>
+  <canvas id="game"></canvas>
+  <div id="help">WASD / стрелки — движение</div>
+  <a id="menuButton" href="index.html">← В меню</a>
+
+  <script>
     const canvas = document.querySelector("#game");
     const ctx = canvas.getContext("2d");
     const hud = document.querySelector("#hud");
