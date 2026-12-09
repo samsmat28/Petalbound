@@ -26,13 +26,25 @@
     #hud { top: 14px; left: 14px; line-height: 1.5; }
     #help { right: 14px; bottom: 14px; }
     #waveHud { left: 50%; bottom: 14px; transform: translateX(-50%); }
+    #menuButton {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #101820dd;
+  color: #ffcb45;
+  font: 16px system-ui, sans-serif;
+  text-decoration: none;
+}
+#menuButton:hover { background: #101820; }
   </style>
 </head>
 <body>
   <div id="hud"></div>
   <div id="waveHud"></div>
-<div id="help">WASD / стрелки — движение · 1–5 — смена карты · <a href="index.html" style="color:#ffcb45;pointer-events:auto;">В меню</a></div>  <canvas id="game"></canvas>
-  <script>
+<a id="menuButton" href="index.html">← В меню</a>  <script>
     const canvas = document.querySelector("#game");
     const ctx = canvas.getContext("2d");
     const hud = document.querySelector("#hud");
