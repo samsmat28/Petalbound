@@ -16,10 +16,12 @@
     canvas { display: block; }
     .panel {
       position: fixed;
-      z-index: 3;
+      z-index: 5;
       top: 50%;
       left: 50%;
-      width: min(92vw, 460px);
+      width: min(92vw, 480px);
+      max-height: 90vh;
+      overflow: auto;
       padding: 24px;
       transform: translate(-50%, -50%);
       border: 1px solid #ffffff33;
@@ -27,7 +29,7 @@
       background: #101820ee;
       box-shadow: 0 20px 70px #0008;
     }
-    .panel h1 { margin: 0 0 8px; }
+    .panel h1, .panel h2 { margin-top: 0; }
     .panel p { color: #d7e8dc; }
     select, button {
       width: 100%;
@@ -45,7 +47,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    #hud, #lootHud, #menuLink {
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #hud, #lootHud, #menuLink, #gameButtons {
       position: fixed;
       z-index: 2;
       padding: 10px 14px;
@@ -53,17 +56,34 @@
       background: #101820dd;
       color: white;
     }
-    #hud { top: 14px; left: 14px; line-height: 1.5; }
-    #lootHud { bottom: 14px; left: 14px; }
-    #menuLink { right: 14px; bottom: 14px; color: #ffcb45; text-decoration: none; }
+    #hud { top: 12px; left: 12px; line-height: 1.5; }
+    #lootHud { bottom: 12px; left: 12px; pointer-events: none; }
+    #menuLink { right: 12px; bottom: 12px; color: #ffcb45; text-decoration: none; }
+    #gameButtons { top: 12px; right: 12px; display: flex; gap: 7px; padding: 7px; }
+    #gameButtons button { width: auto; margin: 0; padding: 8px 10px; font-size: 14px; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      display: none;
+      place-items: center;
+      padding: 16px;
+      background: #0009;
+    }
+    .modal.open { display: grid; }
+    .modal .panel { position: static; transform: none; }
+    .list { display: grid; gap: 8px; padding: 0; list-style: none; }
+    .list li { padding: 10px; border-radius: 9px; background: #ffffff12; }
+    .close { background: #d7e8dc; }
     #menu { display: block; }
     #gameUI { display: none; }
+    .back { display: inline-block; margin-top: 14px; color: #ffcb45; }
   </style>
 </head>
 <body>
   <section class="panel" id="menu">
     <h1>🌼 Petalbound</h1>
-    <p>Выбери биом и попробуй новую арену с его собственными мобами и лутом.</p>
+    <p>Выбери биом. Побеждай его мобов, кликай по луту и собирай лепестки.</p>
     <label for="biome">Биом</label>
     <select id="biome">
       <option value="Garden">Garden — Sprout, Thorn, Bee</option>
@@ -73,13 +93,42 @@
       <option value="Hel">Hel — Ember, Demon Bud, Ash Beast</option>
     </select>
     <button id="start">Начать забег</button>
-    <a id="menuLink" href="../index.html">← В меню</a>
+    <a class="back" href="../index.html">← В главное меню</a>
   </section>
   <div id="gameUI">
     <div id="hud"></div>
     <div id="lootHud"></div>
-    <a id="menuLink" href="../index.html">← В главное меню</a>
+    <div id="gameButtons">
+      <button data-modal="inventoryModal">🎒 Инвентарь</button>
+      <button data-modal="craftModal">🛠️ Крафт</button>
+      <button data-modal="galleryModal">📖 Галерея</button>
+    </div>
+    <a id="menuLink" href="../index.html">← В меню</a>
     <canvas id="game"></canvas>
+  </div>
+  <div class="modal" id="inventoryModal">
+    <section class="panel">
+      <h2>🎒 Инвентарь</h2>
+      <p>Собранные лепестки: <span id="inventoryCount">0</span></p>
+      <ul class="list" id="inventoryList"></ul>
+      <button class="close">Закрыть</button>
+    </section>
+  </div>
+  <div class="modal" id="craftModal">
+    <section class="panel">
+      <h2>🛠️ Стол крафта</h2>
+      <p>Собери 3 одинаковых лепестка, чтобы улучшить их.</p>
+      <ul class="list" id="craftList"></ul>
+      <button class="close">Закрыть</button>
+    </section>
+  </div>
+  <div class="modal" id="galleryModal">
+    <section class="panel">
+      <h2>📖 Галерея мобов</h2>
+      <p id="galleryBiome"></p>
+      <ul class="list" id="galleryList"></ul>
+      <button class="close">Закрыть</button>
+    </section>
   </div>
   <script>
     const canvas = document.querySelector("#game");
@@ -94,41 +143,41 @@
       Garden: {
         bg: "#b9e889", accent: "#4b8b43",
         mobs: [
-          { name: "Sprout", color: "#61c45b", hp: 1, speed: 58, size: 13, drop: "🌱 Sprout petal" },
-          { name: "Thorn", color: "#76502f", hp: 4, speed: 28, size: 19, drop: "🌵 Thorn petal" },
-          { name: "Bee", color: "#f2c230", hp: 2, speed: 78, size: 12, drop: "🐝 Bee petal" }
+          { name: "Sprout", color: "#61c45b", hp: 1, speed: 58, size: 13, drop: "Sprout petal", icon: "🌱" },
+          { name: "Thorn", color: "#76502f", hp: 4, speed: 28, size: 19, drop: "Thorn petal", icon: "🌵" },
+          { name: "Bee", color: "#f2c230", hp: 2, speed: 78, size: 12, drop: "Bee petal", icon: "🐝" }
         ]
       },
       Desert: {
         bg: "#f0d08a", accent: "#aa793d",
         mobs: [
-          { name: "Scorpion", color: "#9b5942", hp: 3, speed: 48, size: 17, drop: "🦂 Scorpion petal" },
-          { name: "Cactus", color: "#477a3e", hp: 5, speed: 24, size: 20, drop: "🌵 Cactus petal" },
-          { name: "Sand Bug", color: "#d18c45", hp: 2, speed: 72, size: 13, drop: "🪲 Sand Bug petal" }
+          { name: "Scorpion", color: "#9b5942", hp: 3, speed: 48, size: 17, drop: "Scorpion petal", icon: "🦂" },
+          { name: "Cactus", color: "#477a3e", hp: 5, speed: 24, size: 20, drop: "Cactus petal", icon: "🌵" },
+          { name: "Sand Bug", color: "#d18c45", hp: 2, speed: 72, size: 13, drop: "Sand Bug petal", icon: "🪲" }
         ]
       },
       Ocean: {
         bg: "#8bd5df", accent: "#287d9b",
         mobs: [
-          { name: "Jelly", color: "#bd83e8", hp: 2, speed: 45, size: 16, drop: "🪼 Jelly petal" },
-          { name: "Crab", color: "#e76c55", hp: 5, speed: 27, size: 19, drop: "🦀 Crab petal" },
-          { name: "Puffer", color: "#f0c750", hp: 3, speed: 36, size: 18, drop: "🐡 Puffer petal" }
+          { name: "Jelly", color: "#bd83e8", hp: 2, speed: 45, size: 16, drop: "Jelly petal", icon: "🪼" },
+          { name: "Crab", color: "#e76c55", hp: 5, speed: 27, size: 19, drop: "Crab petal", icon: "🦀" },
+          { name: "Puffer", color: "#f0c750", hp: 3, speed: 36, size: 18, drop: "Puffer petal", icon: "🐡" }
         ]
       },
       Jungle: {
         bg: "#75bd79", accent: "#286242",
         mobs: [
-          { name: "Mushroom", color: "#d96a73", hp: 2, speed: 38, size: 15, drop: "🍄 Mushroom petal" },
-          { name: "Vine", color: "#367a43", hp: 2, speed: 72, size: 13, drop: "🌿 Vine petal" },
-          { name: "Beetle", color: "#654b9c", hp: 6, speed: 25, size: 20, drop: "🪲 Beetle petal" }
+          { name: "Mushroom", color: "#d96a73", hp: 2, speed: 38, size: 15, drop: "Mushroom petal", icon: "🍄" },
+          { name: "Vine", color: "#367a43", hp: 2, speed: 72, size: 13, drop: "Vine petal", icon: "🌿" },
+          { name: "Beetle", color: "#654b9c", hp: 6, speed: 25, size: 20, drop: "Beetle petal", icon: "🪲" }
         ]
       },
       Hel: {
         bg: "#4a354e", accent: "#a83f58",
         mobs: [
-          { name: "Ember", color: "#ff765e", hp: 2, speed: 68, size: 14, drop: "🔥 Ember petal" },
-          { name: "Demon Bud", color: "#b83c68", hp: 5, speed: 38, size: 18, drop: "😈 Demon Bud petal" },
-          { name: "Ash Beast", color: "#b7a6bb", hp: 8, speed: 25, size: 22, drop: "🌑 Ash Beast petal" }
+          { name: "Ember", color: "#ff765e", hp: 2, speed: 68, size: 14, drop: "Ember petal", icon: "🔥" },
+          { name: "Demon Bud", color: "#b83c68", hp: 5, speed: 38, size: 18, drop: "Demon Bud petal", icon: "😈" },
+          { name: "Ash Beast", color: "#b7a6bb", hp: 8, speed: 25, size: 22, drop: "Ash Beast petal", icon: "🌑" }
         ]
       }
     };
@@ -140,13 +189,14 @@
     let lastSpawn = 0;
     let lastShot = 0;
     let lastHit = 0;
-    let lastDrop = "";
     let gameStarted = false;
+    let selectedLoot = null;
 
     const mobs = [];
     const shots = [];
     const particles = [];
     const loot = [];
+    const inventory = {};
     const keys = {};
 
     function resize() {
@@ -197,7 +247,6 @@
       if (side === 1) { x = width + pad; y = Math.random() * height; }
       if (side === 2) { x = Math.random() * width; y = height + pad; }
       if (side === 3) { x = -pad; y = Math.random() * height; }
-
       const kinds = biomeData[activeBiome].mobs;
       const kind = kinds[Math.floor(Math.random() * kinds.length)];
       mobs.push({ ...kind, x, y, maxHp: kind.hp });
@@ -242,12 +291,76 @@
       circle(x, y, 7, "#9d5a28");
     }
 
-    function startGame() {
+    function openModal(id) {
+      document.querySelector("#" + id).classList.add("open");
+      refreshPanels();
+    }
+    function closeModal(modal) {
+      modal.classList.remove("open");
+    }
+
+    function refreshPanels() {
+      const inventoryList = document.querySelector("#inventoryList");
+      const craftList = document.querySelector("#craftList");
+      const galleryList = document.querySelector("#galleryList");
+      const owned = Object.entries(inventory);
+
+      document.querySelector("#inventoryCount").textContent =
+        owned.reduce((sum, [, count]) => sum + count, 0);
+
+      inventoryList.innerHTML = owned.length
+        ? owned.map(([name, count]) => `<li>${name}: <strong>${count}</strong></li>`).join("")
+        : "<li>Пока пусто — кликай по выпавшему луту!</li>";
+
+      craftList.innerHTML = owned.length
+        ? owned.map(([name, count]) => `<li>${name}: ${count}/3 <button data-craft="${name}" ${count < 3 ? "disabled" : ""}>Скрафтить улучшенный лепесток</button></li>`).join("")
+        : "<li>Сначала собери лепестки с мобов.</li>";
+
+      document.querySelector("#galleryBiome").textContent = `Биом: ${activeBiome}`;
+      galleryList.innerHTML = biomeData[activeBiome].mobs
+        .map(mob => `<li><strong>${mob.icon} ${mob.name}</strong> · HP ${mob.hp} · скорость ${mob.speed}</li>`)
+        .join("");
+    }
+
+    document.querySelector("#inventoryList").addEventListener("click", event => {
+      const button = event.target.closest("[data-craft]");
+      if (!button) return;
+      const name = button.dataset.craft;
+      if ((inventory[name] || 0) < 3) return;
+      inventory[name] -= 3;
+      const upgraded = `✨ Improved ${name}`;
+      inventory[upgraded] = (inventory[upgraded] || 0) + 1;
+      refreshPanels();
+    });
+
+    document.querySelector("#craftList").addEventListener("click", event => {
+      const button = event.target.closest("[data-craft]");
+      if (!button) return;
+      const name = button.dataset.craft;
+      if ((inventory[name] || 0) < 3) return;
+      inventory[name] -= 3;
+      const upgraded = `✨ Improved ${name}`;
+      inventory[upgraded] = (inventory[upgraded] || 0) + 1;
+      refreshPanels();
+    });
+
+    document.querySelectorAll("[data-modal]").forEach(button => {
+      button.addEventListener("click", () => openModal(button.dataset.modal));
+    });
+    document.querySelectorAll(".close").forEach(button => {
+      button.addEventListener("click", () => closeModal(button.closest(".modal")));
+    });
+    document.querySelectorAll(".modal").forEach(modal => {
+      modal.addEventListener("click", event => {
+        if (event.target === modal) closeModal(modal);
+      });
+    });
+
+    document.querySelector("#start").addEventListener("click", () => {
       activeBiome = select.value;
-      localStorage.setItem("petalbound-next-biome", activeBiome);
       health = 100;
       score = 0;
-      lastDrop = "";
+      selectedLoot = null;
       mobs.length = 0;
       shots.length = 0;
       particles.length = 0;
@@ -258,18 +371,44 @@
       gameStarted = true;
       menu.style.display = "none";
       gameUI.style.display = "block";
-      frame(performance.now());
-    }
+      refreshPanels();
+      previous = performance.now();
+      requestAnimationFrame(frame);
+    });
 
-    document.querySelector("#start").addEventListener("click", startGame);
     select.value = localStorage.getItem("petalbound-next-biome") || "Garden";
+    select.addEventListener("change", () => {
+      localStorage.setItem("petalbound-next-biome", select.value);
+    });
+
+    canvas.addEventListener("click", event => {
+      if (!gameStarted) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      let nearestIndex = -1;
+      let nearestDistance = Infinity;
+      for (let i = 0; i < loot.length; i++) {
+        const distance = Math.hypot(loot[i].x - x, loot[i].y - y);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = i;
+        }
+      }
+      if (nearestIndex >= 0 && nearestDistance < 34) {
+        const item = loot.splice(nearestIndex, 1)[0];
+        inventory[item.name] = (inventory[item.name] || 0) + 1;
+        selectedLoot = `Подобрано: ${item.icon} ${item.name}`;
+        refreshPanels();
+      }
+    });
 
     let previous = 0;
     function frame(now) {
       if (!gameStarted) return;
       const dt = Math.min((now - previous) / 1000, 0.04);
       previous = now;
-
       const biome = biomeData[activeBiome];
       const cx = width / 2;
       const cy = height / 2;
@@ -324,7 +463,13 @@
             if (mob.hp <= 0) {
               burst(mob.x, mob.y, mob.color);
               score++;
-              loot.push({ x: mob.x, y: mob.y, text: mob.drop, life: 12 });
+              loot.push({
+                x: mob.x,
+                y: mob.y,
+                name: mob.drop,
+                icon: mob.icon,
+                life: 18
+              });
               mobs.splice(j, 1);
             }
             break;
@@ -339,7 +484,6 @@
         const mob = mobs[i];
         const angle = Math.atan2(cy - mob.y, cx - mob.x);
         const distance = Math.hypot(cx - mob.x, cy - mob.y);
-
         if (distance > mob.size + 20) {
           mob.x += Math.cos(angle) * mob.speed * dt;
           mob.y += Math.sin(angle) * mob.speed * dt;
@@ -347,17 +491,15 @@
           health = Math.max(0, health - 8);
           lastHit = now;
         }
-
         circle(mob.x, mob.y, mob.size, mob.color);
         circle(mob.x - mob.size * 0.25, mob.y - 3, 3, "#ffffffcc");
         circle(mob.x + mob.size * 0.25, mob.y - 3, 3, "#ffffffcc");
-
-        const label = `${mob.name} · HP ${mob.hp}/${mob.maxHp}`;
         ctx.font = "12px system-ui";
         ctx.textAlign = "center";
         ctx.lineWidth = 3;
         ctx.strokeStyle = "#101820cc";
         ctx.fillStyle = "white";
+        const label = `${mob.name} · HP ${mob.hp}/${mob.maxHp}`;
         ctx.strokeText(label, mob.x, mob.y - mob.size - 7);
         ctx.fillText(label, mob.x, mob.y - mob.size - 7);
       }
@@ -365,19 +507,11 @@
       for (let i = loot.length - 1; i >= 0; i--) {
         const item = loot[i];
         item.life -= dt;
-
-        if (Math.hypot(item.x - cx, item.y - cy) < 28) {
-          lastDrop = item.text;
-          loot.splice(i, 1);
-          continue;
-        }
-
-        circle(item.x, item.y, 8, "#ffcb45");
-        ctx.font = "12px system-ui";
+        circle(item.x, item.y, 11, "#ffcb45");
+        ctx.font = "14px system-ui";
         ctx.textAlign = "center";
         ctx.fillStyle = "#17251f";
-        ctx.fillText("✿", item.x, item.y + 4);
-
+        ctx.fillText(item.icon, item.x, item.y + 5);
         if (item.life <= 0) loot.splice(i, 1);
       }
 
@@ -391,8 +525,7 @@
       }
 
       hud.textContent = `🌼 ${activeBiome} · ❤️ ${health} · ✨ Победы: ${score} · Мобов: ${mobs.length}`;
-      lootHud.textContent = lastDrop ? `🎒 Подобрано: ${lastDrop}` : `🟡 Подбери выпавший лепесток, подойдя к нему`;
-
+      lootHud.textContent = selectedLoot || "Кликни по выпавшему лепестку, чтобы подобрать";
       requestAnimationFrame(frame);
     }
   </script>
