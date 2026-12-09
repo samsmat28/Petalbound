@@ -58,11 +58,26 @@
     let gameOver = false;
 
     const mobs = [];
+    const mobsPerWave = 10;
+
+const rarities = [
+  { name: "Common",   color: "#ed6b62", size: 1,   hp: 1,   damage: 8,  chance: 0.45 },
+  { name: "Uncommon", color: "#61c45b", size: 1.2, hp: 5,   damage: 12, chance: 0.22 },
+  { name: "Rare",     color: "#56a8ff", size: 1.5, hp: 10,   damage: 18, chance: 0.14 },
+  { name: "Epic",     color: "#b36bff", size: 1.8, hp: 20,   damage: 25, chance: 0.08 },
+  { name: "Legendary",color: "#ffbd35", size: 2.2, hp: 40,  damage: 35, chance: 0.045 },
+  { name: "Mythic",   color: "#ff4f9a", size: 2.6, hp: 80,  damage: 45, chance: 0.025 },
+  { name: "Ultra",    color: "#ff6b35", size: 3,   hp: 103,  damage: 55, chance: 0.015 },
+  { name: "Super",    color: "#ff3d3d", size: 3.4, hp: 122,  damage: 65, chance: 0.01 },
+  { name: "Omega",    color: "#c33bff", size: 3.8, hp: 158,  damage: 75, chance: 0.007 },
+  { name: "Croma",    color: "#ffffff", size: 4.2, hp: 170,  damage: 85, chance: 0.004 },
+  { name: "God",      color: "#ffe45e", size: 4.6, hp: 195,  damage: 95, chance: 0.002 },
+  { name: "Cosmos",   color: "#72f5ff", size: 5,   hp: 220, damage: 100, chance: 0.001 }
+];
+
     const shots = [];
     const particles = [];
     const keys = {};
-
-    const mobsPerWave = 10;
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
